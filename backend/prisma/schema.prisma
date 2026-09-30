@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DRIVER
+  SHOP_MANAGER
+  ADMIN
+}
+
+enum SubscriptionTier {
+  FREE
+  PREMIUM
+}
+
+model User {
+  id               String           @id @default(uuid())
+  name             String
+  email            String           @unique
+  passwordHash     String
+  phone            String?
+  role             Role             @default(DRIVER)
+  subscriptionTier SubscriptionTier @default(FREE)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  cars             Car[]
+  reminders        Reminder[]
+  managedShop      Shop?            @relation("ShopManager")
+}
+
+model Car {
+  id           String       @id @default(uuid())
+  uuid         String       @unique @default(uuid()) // Used for QR code
+  make         String
+  model        String
+  year         Int
+  plate        String       @unique
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  oilChanges   OilChange[]
+  reminders    Reminder[]
+}
+
+model Shop {
+  id           String       @id @default(uuid())
+  name         String
+  location     String?      // Can be a JSON or coordinates string
+  workingHours String?
+  rating       Float        @default(0.0)
+  managerId    String       @unique
+  manager      User         @relation("ShopManager", fields: [managerId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  shopOils     ShopOil[]
+  oilChanges   OilChange[]
+}
+
+model ShopOil {
+  id               String   @id @default(uuid())
+  shopId           String
+  shop             Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name             String
+  grade            String
+  suggestedMileage Int      // Default suggested mileage for this oil (e.g., 5000, 10000)
+  createdAt        DateTime @default(now())
+}
+
+model OilChange {
+  id             String    @id @default(uuid())
+  carId          String
+  car            Car       @relation(fields: [carId], references: [id], onDelete: Cascade)
+  shopId         String?   // Null if done manually by driver
+  shop           Shop?     @relation(fields: [shopId], references: [id])
+  date           DateTime  @default(now())
+  oilType        String
+  grade          String
+  currentMileage Int
+  nextMileage    Int       // Calculated or entered manually
+  oilFilter      Boolean   @default(true)
+  airFilter      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+}
+
+enum ReminderType {
+  INSURANCE
+  INSPECTION
+  REGISTRATION
+  LICENSE
+  CUSTOM
+}
+
+model Reminder {
+  id          String       @id @default(uuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carId       String?
+  car         Car?         @relation(fields: [carId], references: [id], onDelete: Cascade)
+  type        ReminderType
+  title       String
+  expiryDate  DateTime
+  isNotified  Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+}
