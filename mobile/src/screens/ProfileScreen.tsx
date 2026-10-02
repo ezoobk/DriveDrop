@@ -59,7 +59,7 @@ export default function ProfileScreen({ navigation }: any) {
         <View style={tw`bg-gradient-to-r from-sky-900 to-slate-800 p-6 rounded-3xl mb-6 border border-sky-400 shadow-lg shadow-sky-900`}>
           <View style={tw`flex-row justify-between items-center mb-2`}>
             <Text style={tw`text-white font-bold text-2xl`}>برو (Pro) 🚀</Text>
-            <Text style={tw`text-sky-400 font-bold text-lg`}>١٥ ريال / شهر</Text>
+            <Text style={tw`text-sky-400 font-bold text-lg`}>١٥ دينار ليبي / شهر</Text>
           </View>
           <Text style={tw`text-slate-300 mb-4 text-sm`}>احصل على التجربة الكاملة لحماية سياراتك بكل ذكاء.</Text>
           
