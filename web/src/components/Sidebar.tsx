@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ScanLine, Droplets, Users, Settings, LogOut, Car } from 'lucide-react';
+import { ScanLine, Droplets, Users, Settings, LogOut, Car, UserCog } from 'lucide-react';
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -11,6 +11,7 @@ export default function Sidebar() {
     { href: '/dashboard', label: 'الماسح الضوئي', icon: ScanLine },
     { href: '/dashboard/inventory', label: 'إدارة الزيوت', icon: Droplets },
     { href: '/dashboard/customers', label: 'سجل العملاء', icon: Users },
+    { href: '/dashboard/staff', label: 'إدارة الموظفين', icon: UserCog },
     { href: '/dashboard/settings', label: 'إعدادات المحل', icon: Settings },
   ];
 

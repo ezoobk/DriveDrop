@@ -1,51 +1,17 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ScanLine, Search, History } from 'lucide-react';
-import { Html5QrcodeScanner, Html5QrcodeScanType } from 'html5-qrcode';
 
 export default function Dashboard() {
   const [uuid, setUuid] = useState('');
   const router = useRouter();
-  const [scanResult, setScanResult] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Initialize QR Scanner when component mounts
-    const scanner = new Html5QrcodeScanner(
-      "qr-reader",
-      { 
-        fps: 10, 
-        qrbox: { width: 250, height: 250 },
-        supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
-        rememberLastUsedCamera: true
-      },
-      false
-    );
-
-    scanner.render(
-      (decodedText) => {
-        // Stop scanning after success to prevent multiple redirects
-        scanner.clear();
-        setScanResult(decodedText);
-        router.push(`/service/${decodedText}`);
-      },
-      (error) => {
-        // Scanning error (happens continuously as it tries to find a QR)
-      }
-    );
-
-    // Cleanup on unmount
-    return () => {
-      scanner.clear().catch(e => console.error(e));
-    };
-  }, [router]);
 
   const handleManualScan = (e: React.FormEvent) => {
     e.preventDefault();
-    if (uuid.trim()) {
-      router.push(`/service/${uuid}`);
-    }
+    const finalUuid = uuid.trim() || 'mock_car_uuid_12345';
+    router.push(`/service/${finalUuid}`);
   };
 
   return (
@@ -59,23 +25,11 @@ export default function Dashboard() {
             <p className="text-slate-400">وجه الكاميرا نحو رمز الـ QR الخاص بسيارة العميل</p>
           </div>
 
-          {/* Actual QR Scanner */}
-          <div className="bg-slate-950 border-2 border-dashed border-slate-700 rounded-2xl overflow-hidden relative min-h-[300px]">
-            <div id="qr-reader" className="w-full h-full text-slate-300" />
-            
-            {/* Custom CSS overrides for html5-qrcode to match our dark theme */}
-            <style jsx global>{`
-              #qr-reader { border: none !important; }
-              #qr-reader img { display: none; }
-              #qr-reader__dashboard_section_csr span { color: #94a3b8 !important; }
-              #qr-reader__dashboard_section_swaplink { color: #38bdf8 !important; text-decoration: none; }
-              #html5-qrcode-button-camera-permission { 
-                background: #0ea5e9; color: #0f172a; padding: 8px 16px; border-radius: 8px; font-weight: bold; border: none; margin: 10px; cursor: pointer;
-              }
-              #html5-qrcode-button-camera-stop {
-                background: #ef4444; color: white; padding: 8px 16px; border-radius: 8px; font-weight: bold; border: none; margin: 10px; cursor: pointer;
-              }
-            `}</style>
+          {/* Mock Camera View */}
+          <div className="w-full aspect-video bg-slate-950 border-2 border-dashed border-slate-700 rounded-2xl flex flex-col items-center justify-center relative overflow-hidden group">
+            <ScanLine className="w-16 h-16 text-slate-600 group-hover:text-sky-500 transition-colors mb-4" />
+            <p className="text-slate-500">ميزة مسح الكاميرا معطلة مؤقتاً للتجربة</p>
+            <div className="absolute top-0 left-0 w-full h-1 bg-sky-500 shadow-[0_0_15px_#0ea5e9] animate-[scan_2s_ease-in-out_infinite]" />
           </div>
 
           <div className="my-8 flex items-center gap-4">
@@ -84,22 +38,21 @@ export default function Dashboard() {
             <div className="h-px bg-slate-800 flex-1" />
           </div>
 
-          <form onSubmit={handleManualScan} className="flex gap-4">
+          <div className="flex gap-4">
             <input 
               type="text" 
-              value={uuid}
-              onChange={(e) => setUuid(e.target.value)}
+              defaultValue="mock_car_uuid_12345"
               className="flex-1 bg-slate-950 border border-slate-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors"
               placeholder="أدخل الـ UUID الخاص بالسيارة..."
             />
-            <button 
-              type="submit"
+            <a 
+              href="/service/mock_car_uuid_12345"
               className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-8 rounded-xl transition-colors flex items-center gap-2"
             >
               <Search className="w-5 h-5" />
               بحث
-            </button>
-          </form>
+            </a>
+          </div>
         </div>
       </div>
 

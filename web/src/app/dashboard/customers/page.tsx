@@ -47,7 +47,7 @@ export default function CustomersPage() {
                   <td className="p-4">
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-white">{customer.name}</p>
-                      {customer.vip && <Award className="w-4 h-4 text-amber-400" title="عميل متميز (VIP)" />}
+                      {customer.vip && <Award className="w-4 h-4 text-amber-400" />}
                     </div>
                     <p className="text-slate-500 text-sm">{customer.phone}</p>
                   </td>
